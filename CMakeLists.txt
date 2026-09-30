@@ -1,0 +1,18 @@
+﻿cmake_minimum_required(VERSION 3.20)
+project(chess LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(core
+    core/board.cpp
+    core/movegen.cpp
+    core/pieces/chessmen.cpp
+)
+target_include_directories(core PUBLIC core)
+
+add_executable(chess app/main.cpp)
+target_link_libraries(chess PRIVATE core)
+
+add_executable(perft tests/perft.cpp)
+target_link_libraries(perft PRIVATE core)
