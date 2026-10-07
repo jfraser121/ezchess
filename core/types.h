@@ -55,3 +55,7 @@ inline PieceType pieceTypeFromChar(char c) {
 		default:  return PieceType::None;
 	}
 }
+
+constexpr Colour opposite(Colour c) {
+	return c == Colour::White ? Colour::Black : Colour::White;
+}

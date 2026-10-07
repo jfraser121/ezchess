@@ -42,18 +42,19 @@ private:
 	void parseSideToMove(const std::string& s);
 	void parseCastling(const std::string& s);
 	void parseEnPassant(const std::string& s);
+	static uint8_t rightsLostAt(Square sq);
 private:
 	std::array<Piece, 64> squares{};
 	Colour side = Colour::White;
 	uint8_t castlingRights = 0;	// 4 bits: white kingside, white queenside, black kingside, black queenside
-	Square enPassant = -1;		// -1 means none, otherwise .... ?
+	Square enPassant = -1;		// -1 means none, otherwise is the enPassant square (0-63)
 	int halfmoveClock = 0;
 	int fullmoveNumber = 1;
 
 	struct Undo {
 		Piece captured;
 		uint8_t castlingRights;
-		Square enpassant;
+		Square enPassant;
 		int halfmoveClock;
 	};
 	std::vector<Undo> history;

@@ -105,7 +105,128 @@ Piece Board::pieceAt(Square sq) const {
 	return squares[sq];
 }
 
+void Board::makeMove(const Move& m) {
+	Piece moving = squares[m.from];
 
+	// 1. save what we would need to undo this move
+	Undo u;
+	u.captured = squares[m.to]; //maybe None, maybe a piece
+	u.castlingRights = castlingRights; //what were they like?
+	u.enPassant = enPassant;
+	u.halfmoveClock = halfmoveClock;
+
+	// 2. En passant: the captured pawn isn't on the 'to square,
+		// ... it is behind it!
+	if (m.flags & MoveFlag::EnPassant) {
+		Square capSq = (side == Colour::White) ? m.to - 8 : m.to + 8;
+		u.captured = squares[capSq]; //update record to be correct for special case
+		squares[capSq] = Piece{};	//empty the square
+	}
+
+	// 3. move the piece
+	squares[m.to] = moving;
+	squares[m.from] = Piece{};	// REPLACE WITH EMPTY_SQUARE SOON!
+
+	// 4. Promotion? replace pawn with new piece
+	if (m.promotion != PieceType::None) {
+		squares[m.to] = Piece{ m.promotion, side };
+	}
+
+	// 5. Castling. Move the rook as well!
+	if (m.flags & MoveFlag::Castle) {
+		if (m.to == m.from + 2) {	// kingside
+			squares[m.from + 1] = squares[m.from + 3];
+			squares[m.from + 3] = Piece{};
+		}
+		else {						// queenside
+			squares[m.from - 1] = squares[m.from - 4];
+			squares[m.from - 4] = Piece{};
+		}
+	}
+
+	// 6. Set en passant square: 
+	enPassant = -1;
+	if (m.flags & MoveFlag::DoublePush) {
+		enPassant = (m.from + m.to) / 2;	// the square the pawn skipped over
+	}
+
+	// 7. Castling rights lost if king or rook moves, or rook is captured
+	castlingRights &= ~rightsLostAt(m.from);	//king or rook moved?
+	castlingRights &= ~rightsLostAt(m.to);		//rook captured?
+
+	// 8. Clocks
+	if (moving.type == PieceType::Pawn || !u.captured.isEmpty()) {
+		halfmoveClock = 0;	//pawn move or capture resets hmClock
+	}
+	else {
+		++halfmoveClock;
+	}
+	if (side == Colour::Black) {
+		++fullmoveNumber;
+	}
+
+	// 9. Switch sides and record undo info
+	side = opposite(side);
+	history.push_back(u);
+}
+
+void Board::unmakeMove(const Move& m) {
+	// 1. retrieve saved info for move
+	Undo u = history.back();
+	history.pop_back();
+
+	// 2. flip to correct side & deal with moveNum
+	side = opposite(side);
+	if (side == Colour::Black) {
+		--fullmoveNumber;
+	}
+
+	// 3. Restore the state stored in Undo
+	castlingRights = u.castlingRights;
+	enPassant = u.enPassant;
+	halfmoveClock = u.halfmoveClock;
+
+	// 4. Move piece back, unpromote pawns
+	Piece moved = squares[m.to];
+	if (m.promotion != PieceType::None) {
+		moved = Piece{ PieceType::Pawn, side };
+	}
+	squares[m.from] = moved;
+
+	// 5. replace whatever was on square moved to, and enPassanted pawns
+	if (m.flags & MoveFlag::EnPassant) {
+		squares[m.to] = Piece{};
+		Square capSq = (side == Colour::White) ? m.to - 8 : m.to + 8;
+		squares[capSq] = u.captured;
+	}
+	else {
+		squares[m.to] = u.captured;
+	}
+
+	// 6. return castled rooks
+	if (m.flags & MoveFlag::Castle) {
+		if (m.to == m.from + 2) {
+			squares[m.from + 3] = squares[m.from + 1];
+			squares[m.from + 1] = Piece{};
+		}
+		else {
+			squares[m.from - 4] = squares[m.from - 1];
+			squares[m.from - 1] = Piece{};
+		}
+	}
+}
+
+uint8_t Board::rightsLostAt(Square sq) {	//called for pieces moving to and from
+	switch (sq) {	// checks if sq is one of the special squares that affect castling rights
+		case 4:  return CastlingRight::WhiteKing | CastlingRight::WhiteQueen;
+		case 0:  return CastlingRight::WhiteQueen;
+		case 7:  return CastlingRight::WhiteKing;
+		case 60: return CastlingRight::BlackKing | CastlingRight::BlackQueen;
+		case 56: return CastlingRight::BlackQueen;
+		case 63: return CastlingRight::BlackKing;
+		default: return 0;
+	}
+}
 
 std::ostream& operator<<(std::ostream& os, const Board& b) {
 	return os << b.toString();
