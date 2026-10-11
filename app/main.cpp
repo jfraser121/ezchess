@@ -1,33 +1,33 @@
 #include "board.h"
+#include "movegen.h"
 #include <iostream>
 #include <cassert>
 
+void printMoves(const std::vector<Move>& moves) {
+    for (const Move& m : moves) {
+        std::cout << sqToString(m.from) << sqToString(m.to) << ' ';
+    }
+    std::cout << "\n(" << moves.size() << " moves)\n\n";
+}
+
+void printBoard(const Board& b) {
+    std::cout << b << "\n";
+}
+
 
 int main() {
-	//a test main. works! :)
-	//Board start;
-	//std::cout << start << '\n';
-	//Move m{ 5, 27 };
-	//start.makeMove(m);
-	//std::cout << start << '\n';
+	std::cout << "hi" << '\n';
 
+    Board start;
+    printBoard(start);
+    printMoves(generatePseudoLegalMoves(start));
 
-	Board b("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
-	std::string before = b.toString();
+    Board centre("4k3/8/8/8/3N4/8/8/4K3 w - - 0 1");
+    printBoard(centre);
+    printMoves(generatePseudoLegalMoves(centre));
 
-	Move castle{ 4, 6, PieceType::None, MoveFlag::Castle };   // e1 → g1
-	b.makeMove(castle);
-	std::cout << b;                         // king g1, rook f1, White's castling bits cleared
-	b.unmakeMove(castle);
-	std::string after = b.toString();
+    Board corner("4k3/8/8/8/8/8/8/N3K3 w - - 0 1");
+    printBoard(corner);
+    printMoves(generatePseudoLegalMoves(corner));
 
-	//if (after != before) {
-	std::cout << "BEFORE:\n" << before << "\nAFTER:\n" << after;
-	//}
-
-	//assert(after == before);         // everything restored exactly
-
-
-	Board tricky{ "r3k2r/8/8/8/4P3/8/8/R3K2R b KQkq e3 0 1" };
-	std::cout << tricky << '\n';
 }

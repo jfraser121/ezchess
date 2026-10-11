@@ -110,6 +110,7 @@ void Board::makeMove(const Move& m) {
 
 	// 1. save what we would need to undo this move
 	Undo u;
+	u.move = m;
 	u.captured = squares[m.to]; //maybe None, maybe a piece
 	u.castlingRights = castlingRights; //what were they like?
 	u.enPassant = enPassant;
@@ -170,10 +171,11 @@ void Board::makeMove(const Move& m) {
 	history.push_back(u);
 }
 
-void Board::unmakeMove(const Move& m) {
+void Board::unmakeMove() {
 	// 1. retrieve saved info for move
 	Undo u = history.back();
 	history.pop_back();
+	const Move& m = u.move;
 
 	// 2. flip to correct side & deal with moveNum
 	side = opposite(side);

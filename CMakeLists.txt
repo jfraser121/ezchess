@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(core
     core/board.cpp
     core/movegen.cpp
-    core/pieces/chessmen.cpp
 )
 target_include_directories(core PUBLIC core)
 
@@ -16,3 +15,9 @@ target_link_libraries(chess PRIVATE core)
 
 add_executable(perft tests/perft.cpp)
 target_link_libraries(perft PRIVATE core)
+
+add_executable(board_tests tests/board_tests.cpp)
+target_link_libraries(board_tests PRIVATE core)
+
+add_executable(movegen_tests tests/movegen_tests.cpp)
+target_link_libraries(movegen_tests PRIVATE core)

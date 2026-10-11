@@ -29,12 +29,12 @@ public:
 	//Queries
 	Piece pieceAt(Square sq) const;
 	Colour sideToMove() const { return side; }
-	bool isSquareAttacked(Square sq, Colour by) const;
-	bool inCheck(Colour c) const;
+	Square enPassantSquare() const { return enPassant; }
+	uint8_t castling() const { return castlingRights; }
 
 	//Changing the postition
 	void makeMove(const Move& m);
-	void unmakeMove(const Move& m);
+	void unmakeMove();	//pops top move from 'Undo' stack
 
 private:
 	void clear();
@@ -52,6 +52,7 @@ private:
 	int fullmoveNumber = 1;
 
 	struct Undo {
+		Move move;
 		Piece captured;
 		uint8_t castlingRights;
 		Square enPassant;
