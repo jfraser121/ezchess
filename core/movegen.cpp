@@ -84,7 +84,7 @@ void addSlideMoves(const Board& b, Square from,
 	}
 }
 
-void addPawnMove(Square from, Square to, uint8_t flags, 
+void addPawnMove(Square from, Square to, uint8_t flags,
 	Colour friendly, std::vector<Move>& moves) {
 	int lastRank = (friendly == Colour::White) ? 7 : 0;
 
@@ -116,7 +116,7 @@ void addPawnMoves(const Board& b, Square from, std::vector<Move>& moves) {
 			}
 		}
 	}
-	//add diagonal captures including en passant 
+	//add diagonal captures including en passant
 	for (int df : {-1, 1}) {
 		int captureFile = file + df;
 		if (!onBoard(captureFile, rank + forward)) {
@@ -137,53 +137,14 @@ void addPawnMoves(const Board& b, Square from, std::vector<Move>& moves) {
 Square findKing(const Board& b, Colour c) {
 	for (Square sq = 0; sq < 64; ++sq) {
 		Piece p = b.pieceAt(sq);
-		if (p.type == PieceType::King && p.colour = c) {
+		if (p.type == PieceType::King && p.colour == c) {
 			return sq;
 		}
 	}
 	return -1;	//king not found
 }
 
-
 }	//namespace closed
-
-std::vector<Move> generatePseudoLegalMoves(const Board& b) {
-	std::vector<Move> moves;
-	moves.reserve(64);
-	Colour friendly = b.sideToMove();
-
-	for (Square from = 0; from < 64; ++from) {
-		Piece p = b.pieceAt(from);
-		if (p.isEmpty() || p.colour != friendly) {
-			continue;
-		}
-
-		switch (p.type) {
-			case PieceType::Knight:
-				addStepMoves(b, from, KNIGHT_DIRS, moves);
-				break;
-			case PieceType::King:
-				addStepMoves(b, from, KING_DIRS, moves);
-				break;
-			case PieceType::Bishop:
-				addSlideMoves(b, from, BISHOP_DIRS, moves);
-				break;
-			case PieceType::Rook:
-				addSlideMoves(b, from, ROOK_DIRS, moves);
-				break;
-			case PieceType::Queen:
-				addSlideMoves(b, from, ROOK_DIRS, moves);
-				addSlideMoves(b, from, BISHOP_DIRS, moves);
-				break;
-			case PieceType::Pawn:
-				addPawnMoves(b, from, moves);
-			default:
-				break;
-		}
-	}
-	addCastlingMoves(b, moves);
-	return moves;
-}
 
 bool isSquareAttacked(const Board& b, Square sq, Colour enemy) {
 	int file = fileOf(sq);
@@ -225,7 +186,7 @@ bool isSquareAttacked(const Board& b, Square sq, Colour enemy) {
 			while (onBoard(f, r)) {
 				Piece p = b.pieceAt(squareAt(r, f));
 				if (!p.isEmpty()) {
-					if (p.colour == enemy && (p.type == slider 
+					if (p.colour == enemy && (p.type == slider
 										   || p.type == PieceType::Queen)) {
 						return true;
 					}
@@ -238,7 +199,7 @@ bool isSquareAttacked(const Board& b, Square sq, Colour enemy) {
 		return false;	//no sliding attacker found, return false
 	};
 
-	return slidingAttack(ROOK_DIRS, PieceType::Rook)		//final checks, 
+	return slidingAttack(ROOK_DIRS, PieceType::Rook)		//final checks,
 		|| slidingAttack(BISHOP_DIRS, PieceType::Bishop);	//false if not attacked here
 }
 
@@ -264,6 +225,44 @@ void addCastlingMoves(const Board& b, std::vector<Move>& moves) {
 		&& !isSquareAttacked(b, e1, enemy) && !isSquareAttacked(b, d1, enemy) && !isSquareAttacked(b, c1, enemy)) {
 		moves.push_back({ e1, c1, PieceType::None, MoveFlag::Castle });
 	}
+}
+
+std::vector<Move> generatePseudoLegalMoves(const Board& b) {
+	std::vector<Move> moves;
+	moves.reserve(64);
+	Colour friendly = b.sideToMove();
+
+	for (Square from = 0; from < 64; ++from) {
+		Piece p = b.pieceAt(from);
+		if (p.isEmpty() || p.colour != friendly) {
+			continue;
+		}
+
+		switch (p.type) {
+			case PieceType::Knight:
+				addStepMoves(b, from, KNIGHT_DIRS, moves);
+				break;
+			case PieceType::King:
+				addStepMoves(b, from, KING_DIRS, moves);
+				break;
+			case PieceType::Bishop:
+				addSlideMoves(b, from, BISHOP_DIRS, moves);
+				break;
+			case PieceType::Rook:
+				addSlideMoves(b, from, ROOK_DIRS, moves);
+				break;
+			case PieceType::Queen:
+				addSlideMoves(b, from, ROOK_DIRS, moves);
+				addSlideMoves(b, from, BISHOP_DIRS, moves);
+				break;
+			case PieceType::Pawn:
+				addPawnMoves(b, from, moves);
+			default:
+				break;
+		}
+	}
+	addCastlingMoves(b, moves);
+	return moves;
 }
 
 std::vector<Move> generateLegalMoves(Board& b) {
