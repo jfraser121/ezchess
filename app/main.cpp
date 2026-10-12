@@ -1,33 +1,51 @@
+// app/main.cpp
+#include <algorithm>
+#include <iostream>
 #include "board.h"
 #include "movegen.h"
-#include <iostream>
-#include <cassert>
+#include "notation.h"
+#include "players/human_player.h"
+#include "players/random_bot.h"
 
-void printMoves(const std::vector<Move>& moves) {
-    for (const Move& m : moves) {
-        std::cout << sqToString(m.from) << sqToString(m.to) << ' ';
+void playGame(Player& white, Player& black) {
+    Board board;
+
+    while (true) {
+        std::cout << '\n' << board << '\n';
+
+        std::vector<Move> legal = generateLegalMoves(board);
+        Colour toMove = board.sideToMove();
+        Player& current = (toMove == Colour::White) ? white : black;
+
+        if (legal.empty()) {
+            if (isInCheck(board, toMove)) {
+                std::cout << "Checkmate! " << current.name() << " lost.\n";
+            }
+            else {
+                std::cout << "Stalemate: it's a draw.\n";
+            }
+            return;
+        }
+
+        std::optional<Move> move = current.chooseMove(board);
+        if (!move) {
+            std::cout << current.name() << " resigned.\n";
+            return;
+        }
+
+        // The referee's check: never trust a player's move
+        if (std::find(legal.begin(), legal.end(), *move) == legal.end()) {
+            std::cout << current.name() << " made an illegal move (" << moveToString(*move) << ") and forfeits.\n";
+            return;
+        }
+
+        std::cout << current.name() << " plays " << moveToString(*move) << '\n';
+        board.makeMove(*move);
     }
-    std::cout << "\n(" << moves.size() << " moves)\n\n";
 }
-
-void printBoard(const Board& b) {
-    std::cout << b << "\n";
-}
-
 
 int main() {
-	std::cout << "hi" << '\n';
-
-    Board start;
-    printBoard(start);
-    printMoves(generatePseudoLegalMoves(start));
-
-    Board centre("4k3/8/8/8/3N4/8/8/4K3 w - - 0 1");
-    printBoard(centre);
-    printMoves(generatePseudoLegalMoves(centre));
-
-    Board corner("4k3/8/8/8/8/8/8/N3K3 w - - 0 1");
-    printBoard(corner);
-    printMoves(generatePseudoLegalMoves(corner));
-
+    HumanPlayer you("you");
+    RandomBot bot;
+    playGame(you, bot);       // you play White
 }

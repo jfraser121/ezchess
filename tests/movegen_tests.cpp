@@ -4,6 +4,7 @@
 #include <vector>
 #include "board.h"
 #include "movegen.h"
+#include "notation.h"
 
 // ---------- Helpers ----------
 
@@ -104,6 +105,18 @@ void testLegality() {
     expectLegalCount("4k3/8/8/8/8/8/5PPP/r5K1 w - - 0 1", 0);     // back-rank checkmate
 }
 
+//---- notation tests ---
+void testNotation() {
+    Board b;
+    assert(findMove(b, "e2e4").has_value());     // legal
+    assert(!findMove(b, "e2e5").has_value());    // pawns can't move three squares
+    assert(!findMove(b, "hello").has_value());   // rubbish input
+
+    Board castle("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+    std::optional<Move> m = findMove(castle, "e1g1");
+    assert(m && (m->flags & MoveFlag::Castle));  // castling flag set automatically
+}
+
 // ---------- Run everything ----------
 
 int main() {
@@ -114,4 +127,7 @@ int main() {
     testCastling();
     testLegality();
     std::cout << "All movegen tests passed\n";
+    testNotation();
+    std::cout << "All notation tests passed\n";
+
 }

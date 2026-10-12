@@ -1,4 +1,5 @@
 #include "board.h"
+#include "movegen.h"
 #include <span>
 
 namespace {
@@ -94,7 +95,7 @@ void addPawnMove(Square from, Square to, uint8_t flags,
 		}
 	}
 	else {
-		moves.push_back({ to, from, PieceType::None, flags });
+		moves.push_back({ from, to, PieceType::None, flags });
 	}
 }
 
@@ -144,8 +145,33 @@ Square findKing(const Board& b, Colour c) {
 	return -1;	//king not found
 }
 
+void addCastlingMoves(const Board& b, std::vector<Move>& moves) {
+	Colour friendly = b.sideToMove();
+	Colour enemy = opposite(friendly);
+	int base = (friendly == Colour::White) ? 0 : 56;	//makes calcs work for black and white (rank 1 vs 8)
+
+	uint8_t kingSide = (friendly == Colour::White) ? CastlingRight::WhiteKing : CastlingRight::BlackKing;
+	uint8_t queenSide = (friendly == Colour::White) ? CastlingRight::WhiteQueen : CastlingRight::BlackQueen;
+
+
+	Square b1 = base + 1, c1 = base + 2, d1 = base + 3, e1 = base + 4, f1 = base + 5, g1 = base + 6;
+
+	if ((b.castling() & kingSide)
+		&& b.pieceAt(f1).isEmpty() && b.pieceAt(g1).isEmpty()
+		&& !isSquareAttacked(b, e1, enemy) && !isSquareAttacked(b, f1, enemy) && !isSquareAttacked(b, g1, enemy)) {
+		moves.push_back({ e1, g1, PieceType::None, MoveFlag::Castle });
+	}
+
+	if ((b.castling() & queenSide)
+		&& b.pieceAt(d1).isEmpty() && b.pieceAt(c1).isEmpty() && b.pieceAt(b1).isEmpty()
+		&& !isSquareAttacked(b, e1, enemy) && !isSquareAttacked(b, d1, enemy) && !isSquareAttacked(b, c1, enemy)) {
+		moves.push_back({ e1, c1, PieceType::None, MoveFlag::Castle });
+	}
+}
+
 }	//namespace closed
 
+//is Square sq attacked by Colour 'enemy'?
 bool isSquareAttacked(const Board& b, Square sq, Colour enemy) {
 	int file = fileOf(sq);
 	int rank = rankOf(sq);
@@ -203,28 +229,8 @@ bool isSquareAttacked(const Board& b, Square sq, Colour enemy) {
 		|| slidingAttack(BISHOP_DIRS, PieceType::Bishop);	//false if not attacked here
 }
 
-void addCastlingMoves(const Board& b, std::vector<Move>& moves) {
-	Colour friendly = b.sideToMove();
-	Colour enemy = opposite(friendly);
-	int base = (friendly == Colour::White) ? 0 : 56;	//makes calcs work for black and white (rank 1 vs 8)
-
-	uint8_t kingSide = (friendly == Colour::White) ? CastlingRight::WhiteKing : CastlingRight::BlackKing;
-	uint8_t queenSide = (friendly == Colour::White) ? CastlingRight::WhiteQueen : CastlingRight::BlackQueen;
-
-
-	Square b1 = base + 1, c1 = base + 2, d1 = base + 3, e1 = base + 4, f1 = base + 5, g1 = base + 6;
-
-	if ((b.castling() & kingSide)
-		&& b.pieceAt(f1).isEmpty() && b.pieceAt(g1).isEmpty()
-		&& !isSquareAttacked(b, e1, enemy) && !isSquareAttacked(b, f1, enemy) && !isSquareAttacked(b, g1, enemy)) {
-		moves.push_back({ e1, g1, PieceType::None, MoveFlag::Castle });
-	}
-
-	if ((b.castling() & queenSide)
-		&& b.pieceAt(d1).isEmpty() && b.pieceAt(c1).isEmpty() && b.pieceAt(b1).isEmpty()
-		&& !isSquareAttacked(b, e1, enemy) && !isSquareAttacked(b, d1, enemy) && !isSquareAttacked(b, c1, enemy)) {
-		moves.push_back({ e1, c1, PieceType::None, MoveFlag::Castle });
-	}
+bool isInCheck(const Board& b, Colour c) {
+	return isSquareAttacked(b, findKing(b, c), opposite(c));
 }
 
 std::vector<Move> generatePseudoLegalMoves(const Board& b) {
@@ -257,6 +263,7 @@ std::vector<Move> generatePseudoLegalMoves(const Board& b) {
 				break;
 			case PieceType::Pawn:
 				addPawnMoves(b, from, moves);
+				break;
 			default:
 				break;
 		}
@@ -268,11 +275,11 @@ std::vector<Move> generatePseudoLegalMoves(const Board& b) {
 std::vector<Move> generateLegalMoves(Board& b) {
 	std::vector<Move> legal;
 	legal.reserve(64);
-	Colour friendly = b.sideToMove();
+	Colour friendly = b.sideToMove();	//grab here so we check for correct side
 
 	for (const Move& m : generatePseudoLegalMoves(b)) {
 		b.makeMove(m);
-		if (!isSquareAttacked(b, findKing(b, friendly), opposite(friendly))) {
+		if (!isInCheck(b, friendly)) {
 			legal.push_back(m);
 		}
 		b.unmakeMove();

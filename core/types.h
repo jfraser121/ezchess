@@ -78,4 +78,6 @@ struct Move {
 	Square to = 0;
 	PieceType promotion = PieceType::None;		// will a promotion take place on this move? if so, to what?
 	uint8_t flags = 0;					// will castling take place? or en passant?
+
+	bool operator==(const Move&) const = default;
 };

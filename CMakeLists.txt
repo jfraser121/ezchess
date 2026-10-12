@@ -7,6 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(core
     core/board.cpp
     core/movegen.cpp
+    core/notation.cpp
+    core/players/human_player.cpp
+    core/players/random_bot.cpp
 )
 target_include_directories(core PUBLIC core)
 
