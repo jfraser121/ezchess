@@ -16,6 +16,9 @@ target_include_directories(core PUBLIC core)
 add_executable(chess app/main.cpp)
 target_link_libraries(chess PRIVATE core)
 
+add_executable(uci uci/main.cpp)
+target_link_libraries(uci PRIVATE core)
+
 add_executable(perft tests/perft.cpp)
 target_link_libraries(perft PRIVATE core)
 
