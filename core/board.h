@@ -31,6 +31,7 @@ public:
 	Colour sideToMove() const { return side; }
 	Square enPassantSquare() const { return enPassant; }
 	uint8_t castling() const { return castlingRights; }
+	int halfmoves() const { return halfmoveClock; }
 
 	//Changing the postition
 	void makeMove(const Move& m);

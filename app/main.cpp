@@ -1,6 +1,7 @@
 // app/main.cpp
 #include <algorithm>
 #include <iostream>
+#include <map>
 #include "board.h"
 #include "movegen.h"
 #include "notation.h"
@@ -9,6 +10,7 @@
 
 void playGame(Player& white, Player& black) {
     Board board;
+    std::map<std::string, int> seen;
 
     while (true) {
         std::cout << '\n' << board << '\n';
@@ -24,6 +26,19 @@ void playGame(Player& white, Player& black) {
             else {
                 std::cout << "Stalemate: it's a draw.\n";
             }
+            return;
+        }
+
+        if (board.halfmoves() >= 100) {
+            std::cout << "Draw by the 50-move rule.\n";
+            return;
+        }
+        if (insufficientMaterial(board)) {
+            std::cout << "Draw by insufficient material.\n";
+            return;
+        }
+        if (++seen[board.toString()] >= 3) {
+            std::cout << "Draw by threefold repetition.\n";
             return;
         }
 
@@ -45,7 +60,8 @@ void playGame(Player& white, Player& black) {
 }
 
 int main() {
-    HumanPlayer you("you");
-    RandomBot bot;
-    playGame(you, bot);       // you play White
+    //HumanPlayer you("you");
+    RandomBot bot2("charlie");
+    RandomBot bot1("greg");
+    playGame(bot1, bot2);
 }

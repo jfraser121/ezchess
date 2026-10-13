@@ -286,3 +286,35 @@ std::vector<Move> generateLegalMoves(Board& b) {
 	}
 	return legal;
 }
+
+bool insufficientMaterial(const Board& b) {
+	int minors = 0;           // knights and bishops, both sides
+	int whiteBishopShade = -1, blackBishopShade = -1;
+
+	for (Square sq = 0; sq < 64; ++sq) {
+		Piece p = b.pieceAt(sq);
+		switch (p.type) {
+			case PieceType::Pawn:
+			case PieceType::Rook:
+			case PieceType::Queen:
+				return false;                         // these can always force mate
+			case PieceType::Knight:
+				++minors;
+				break;
+			case PieceType::Bishop: {
+				++minors;
+				int shade = (rankOf(sq) + fileOf(sq)) % 2;   // light or dark square
+				if (p.colour == Colour::White) whiteBishopShade = shade;
+				else blackBishopShade = shade;
+				break;
+			}
+			default:
+				break;
+		}
+	}
+
+	if (minors <= 1) return true;                     // K v K, K+N v K, K+B v K
+
+	// K+B v K+B with both bishops on the same shade of square
+	return minors == 2 && whiteBishopShade != -1 && whiteBishopShade == blackBishopShade;
+}

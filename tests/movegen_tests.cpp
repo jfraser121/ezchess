@@ -117,6 +117,16 @@ void testNotation() {
     assert(m && (m->flags & MoveFlag::Castle));  // castling flag set automatically
 }
 
+//---- checks tests ---
+
+// ---- draw rule tests ----
+void testDraws() {
+    assert(insufficientMaterial(Board("4k3/8/8/8/8/8/8/4K3 w - - 0 1")));      // K v K
+    assert(insufficientMaterial(Board("4k3/8/8/8/8/8/8/2B1K3 w - - 0 1")));    // K+B v K
+    assert(!insufficientMaterial(Board("4k3/8/8/8/8/8/8/R3K3 w - - 0 1")));    // K+R v K can mate
+    assert(!insufficientMaterial(Board(Board::START_FEN)));
+}
+
 // ---------- Run everything ----------
 
 int main() {
@@ -126,8 +136,6 @@ int main() {
     testAttacks();
     testCastling();
     testLegality();
-    std::cout << "All movegen tests passed\n";
+    testDraws();
     testNotation();
-    std::cout << "All notation tests passed\n";
-
 }
