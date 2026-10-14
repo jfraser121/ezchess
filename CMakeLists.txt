@@ -10,6 +10,7 @@ add_library(core
     core/notation.cpp
     core/players/human_player.cpp
     core/players/random_bot.cpp
+    core/engine/eval.cpp
 )
 target_include_directories(core PUBLIC core)
 
@@ -22,8 +23,16 @@ target_link_libraries(uci PRIVATE core)
 add_executable(perft tests/perft.cpp)
 target_link_libraries(perft PRIVATE core)
 
-add_executable(board_tests tests/board_tests.cpp)
-target_link_libraries(board_tests PRIVATE core)
+add_executable(tests
+    tests/test_main.cpp
+    tests/board_tests.cpp
+    tests/movegen_tests.cpp
+    tests/eval_tests.cpp
+)
+target_link_libraries(tests PRIVATE core)
 
-add_executable(movegen_tests tests/movegen_tests.cpp)
-target_link_libraries(movegen_tests PRIVATE core)
+#add_executable(board_tests tests/board_tests.cpp)
+#target_link_libraries(board_tests PRIVATE core)
+
+#add_executable(movegen_tests tests/movegen_tests.cpp)
+#target_link_libraries(movegen_tests PRIVATE core)

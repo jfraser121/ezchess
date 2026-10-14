@@ -126,16 +126,3 @@ void testDraws() {
     assert(!insufficientMaterial(Board("4k3/8/8/8/8/8/8/R3K3 w - - 0 1")));    // K+R v K can mate
     assert(!insufficientMaterial(Board(Board::START_FEN)));
 }
-
-// ---------- Run everything ----------
-
-int main() {
-    testKnightsAndKings();
-    testSliders();
-    testPawns();
-    testAttacks();
-    testCastling();
-    testLegality();
-    testDraws();
-    testNotation();
-}

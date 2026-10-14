@@ -44,14 +44,21 @@ struct Piece {
 };
 
 inline char toChar(Piece p) {
-	constexpr const char* chars = ".PNBRQK";	//indexed by PieceType. needs PT to stay in same order!!
-	char c = chars[static_cast<uint8_t>(p.type)];
-	if (p.colour == Colour::Black && !p.isEmpty()) {
+	char c;
+	switch (p.type) {
+		case PieceType::Pawn:   c = 'P'; break;
+		case PieceType::Knight: c = 'N'; break;
+		case PieceType::Bishop: c = 'B'; break;
+		case PieceType::Rook:   c = 'R'; break;
+		case PieceType::Queen:  c = 'Q'; break;
+		case PieceType::King:   c = 'K'; break;
+		default:                return '.';    // empty square
+	}
+	if (p.colour == Colour::Black) {
 		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
 	}
 	return c;
 }
-static_assert(static_cast<int>(PieceType::King) == 6, "toChar's lookup string assumes PieceType's order");
 
 inline PieceType pieceTypeFromChar(char c) {
 	switch (std::tolower(static_cast<unsigned char>(c))) {

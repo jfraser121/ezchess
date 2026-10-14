@@ -15,9 +15,3 @@ void testFenFields() {
     assert(b.sideToMove() == Colour::Black);
     assert(b.enPassantSquare() == 20);
 }
-
-int main() {
-    testCastlingRoundTrip();
-    testFenFields();
-    std::cout << "All board tests passed\n";
-}

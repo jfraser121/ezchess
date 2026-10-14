@@ -5,6 +5,10 @@
 #include "notation.h"
 #include "players/random_bot.h"
 
+//example inputs from uci: 
+//  position startpos moves e2e4 e7e5 g1f3
+//  position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 moves e7e5
+
 void handlePosition(std::istringstream& ss, Board& board) {
     std::string token;
     ss >> token;                                    // "startpos" or "fen"
