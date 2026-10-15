@@ -1,10 +1,19 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <memory>
 #include "board.h"
 #include "notation.h"
 #include "players/random_bot.h"
+#include "players/greedy_bot.h"
+#include "players/alphabeta_bot.h"
 
+std::unique_ptr<Player> makeBot(const std::string& name) {
+    if (name == "random")    return std::make_unique<RandomBot>();
+    if (name == "greedy")    return std::make_unique<GreedyBot>();
+    //if (name == "alphabeta") return std::make_unique<AlphaBetaBot>(4);
+    return std::make_unique<GreedyBot>();          // default
+}
 //example inputs from uci: 
 //  position startpos moves e2e4 e7e5 g1f3
 //  position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 moves e7e5
@@ -39,9 +48,11 @@ void handlePosition(std::istringstream& ss, Board& board) {
     }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    std::string botName = (argc > 1) ? argv[1] : "greedy";
+    std::unique_ptr<Player> bot = makeBot(botName);
+
     Board board;
-    RandomBot bot;
     std::string line;
 
     while (std::getline(std::cin, line)) {     // read one line
@@ -52,7 +63,15 @@ int main() {
         if (command == "uci") {
             std::cout << "id name ezchess\n";
             std::cout << "id author Jonzo\n";
+            std::cout << "option name Bot type combo default random var random var greedy var alphabeta\n";
             std::cout << "uciok" << std::endl;
+        }
+        else if (command == "setoption") {
+            std::string word, name, value;
+            ss >> word;                       // "name"
+            while (ss >> word && word != "value") name += word;
+            ss >> value;
+            if (name == "Bot") bot = makeBot(value);   // e.g. returns std::unique_ptr<Player>
         }
         else if (command == "isready") {
             std::cout << "readyok" << std::endl;
@@ -64,7 +83,7 @@ int main() {
             handlePosition(ss, board);          // step 3
         }
         else if (command == "go") {
-            std::optional<Move> move = bot.chooseMove(board);
+            std::optional<Move> move = bot->chooseMove(board);
             std::cout << "bestmove " << (move ? moveToString(*move) : "0000") << std::endl;
         }
         else if (command == "quit") {

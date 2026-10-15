@@ -8,9 +8,11 @@ add_library(core
     core/board.cpp
     core/movegen.cpp
     core/notation.cpp
+    core/engine/eval.cpp
     core/players/human_player.cpp
     core/players/random_bot.cpp
-    core/engine/eval.cpp
+    core/players/greedy_bot.cpp
+    core/players/alphabeta_bot.cpp
 )
 target_include_directories(core PUBLIC core)
 
