@@ -32,6 +32,10 @@ std::optional<Move> GreedyBot::chooseMove(const Board& board) {
 		}
 	}
 
+	info.depth = 1;
+	info.score = bestScore;
+	info.nodes = moves.size();
+
 	std::uniform_int_distribution<size_t> pick(0, bestMoves.size() - 1);
 	return bestMoves[pick(rng)];
 }

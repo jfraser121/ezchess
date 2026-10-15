@@ -287,6 +287,23 @@ std::vector<Move> generateLegalMoves(Board& b) {
 	return legal;
 }
 
+std::vector<Move> generateLegalCaptures(Board& b) {
+	std::vector<Move> legal;
+	Colour friendly = b.sideToMove();
+
+	for (const Move& m : generatePseudoLegalMoves(b)) {
+		if (!(m.flags & MoveFlag::Capture)) {
+			continue;                              // skip quiet moves BEFORE the expensive legality check
+		}
+		b.makeMove(m);
+		if (!isInCheck(b, friendly)) {
+			legal.push_back(m);
+		}
+		b.unmakeMove();
+	}
+	return legal;
+}
+
 bool insufficientMaterial(const Board& b) {
 	int minors = 0;           // knights and bishops, both sides
 	int whiteBishopShade = -1, blackBishopShade = -1;

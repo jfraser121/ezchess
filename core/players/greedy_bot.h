@@ -4,13 +4,11 @@
 
 class GreedyBot : public Player {
 public:
-    GreedyBot() = default;  //check random_bot for different init style
-    explicit GreedyBot(std::string name) : playerName(std::move(name)) {}
-
     std::optional<Move> chooseMove(const Board& board) override;
-    std::string name() const override { return playerName; }
+    std::string name() const override { return "GreedyBot"; }
+    SearchInfo lastSearchInfo() const override { return info; }
 
 private:
-    std::string playerName = "GreedyBot";
     std::mt19937 rng{ std::random_device{}() };
+    SearchInfo info;
 };
